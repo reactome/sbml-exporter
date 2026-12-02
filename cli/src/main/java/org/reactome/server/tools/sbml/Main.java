@@ -115,7 +115,9 @@ public class Main {
         DBInfo dbInfo = ReactomeGraphCore.getService(GeneralService.class).getDBInfo();
         try {
             diagrams = new DiagramFiles(
-                    Paths.get(config.getString("diagrams")), config.getInt("diagram-release"), dbInfo.getVersion());
+                    Paths.get(config.getString("diagrams")),
+                    config.getInt("diagram-release"),
+                    dbInfo.getReleaseNumber());
         } catch (IllegalArgumentException e) {
             System.err.println(e.getMessage());
             System.exit(1);
@@ -123,19 +125,19 @@ public class Main {
 
         long start = System.currentTimeMillis();
         if (target.length > 1) {
-            convertPathways(ArrayUtils.toArray(target), dbInfo.getVersion(), output);
+            convertPathways(ArrayUtils.toArray(target), dbInfo.getReleaseNumber(), output);
         } else {
             String aux = target[0];
             if (DatabaseObjectUtils.isStId(aux) || DatabaseObjectUtils.isDbId(aux)) {
-                convertPathways(target, dbInfo.getVersion(), output);
+                convertPathways(target, dbInfo.getReleaseNumber(), output);
             } else {
                 SpeciesService speciesService = ReactomeGraphCore.getService(SpeciesService.class);
                 if (aux.toLowerCase().equals("all")) {
-                    convertSpeciesList(speciesService.getSpecies(), dbInfo.getVersion(), output);
+                    convertSpeciesList(speciesService.getSpecies(), dbInfo.getReleaseNumber(), output);
                 } else {
                     Species species = speciesService.getSpecies(aux);
                     if (species != null) {
-                        convertSpecies(species, dbInfo.getVersion(), output);
+                        convertSpecies(species, dbInfo.getReleaseNumber(), output);
                     } else {
                         error(
                                 aux
@@ -221,8 +223,7 @@ public class Main {
                         if (verbose) System.err.println(found.getStId() + " cannot be converted. Reason: " + e);
                         failed = true;
                     }
-                    if (i.incrementAndGet() % 10 == 0)
-                        ReactomeGraphCore.getService(GeneralService.class).clearCache();
+                    i.incrementAndGet();
                 });
                 progressBar.done();
             } catch (Exception e) {
