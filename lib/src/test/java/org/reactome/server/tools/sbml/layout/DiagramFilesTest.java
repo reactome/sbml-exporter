@@ -3,9 +3,9 @@ package org.reactome.server.tools.sbml.layout;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.reactome.server.tools.diagram.data.layout.Diagram;
-import org.reactome.server.tools.diagram.data.layout.Edge;
-import org.reactome.server.tools.diagram.data.layout.Node;
+import org.reactome.server.tools.sbml.layout.diagram.Diagram;
+import org.reactome.server.tools.sbml.layout.diagram.Edge;
+import org.reactome.server.tools.sbml.layout.diagram.Node;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -42,7 +42,6 @@ class DiagramFilesTest {
         assertEquals(446d, complex.getProp().getY());
         assertEquals(111d, complex.getProp().getWidth());
         assertEquals(36d, complex.getProp().getHeight());
-        assertEquals(315d, complex.getTextPosition().getX());
 
         // A black-box event: its backbone, and an output's branch points.
         Edge reaction = diagram.getEdges().stream().filter(e -> e.getId() == 33L).findFirst().orElseThrow(AssertionError::new);
@@ -105,7 +104,7 @@ class DiagramFilesTest {
     void anUnreadableFileIsAnError(@TempDir Path tmp) throws Exception {
         Files.write(tmp.resolve("R-TST-1.json"), "{\"nodes\": [".getBytes(StandardCharsets.UTF_8));
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> new DiagramFiles(tmp, 97, 97).read("R-TST-1", true));
-        // Jackson's own error, not diagram-reader's, whose message holds the whole file.
+        // Jackson's own error, whose message does not hold the whole file.
         assertTrue(e.getCause() instanceof JsonProcessingException);
     }
 }

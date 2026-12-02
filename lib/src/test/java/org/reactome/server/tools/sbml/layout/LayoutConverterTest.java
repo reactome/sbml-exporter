@@ -1,8 +1,7 @@
 package org.reactome.server.tools.sbml.layout;
 
 import org.junit.jupiter.api.Test;
-import org.reactome.server.tools.diagram.data.DiagramFactory;
-import org.reactome.server.tools.diagram.data.layout.Diagram;
+import org.reactome.server.tools.sbml.layout.diagram.Diagram;
 import org.sbml.jsbml.Model;
 import org.sbml.jsbml.SBMLDocument;
 import org.sbml.jsbml.TidySBMLWriter;
@@ -44,7 +43,7 @@ class LayoutConverterTest {
             " \"prop\": {\"x\": 50, \"y\": 50, \"width\": 400, \"height\": 300}}";
 
     private static Diagram diagram(String nodes, String edges, String compartments) throws Exception {
-        return DiagramFactory.getDiagram("{\"dbId\": 1, \"stableId\": \"R-TST-1\", \"nodes\": [" + nodes + "], " +
+        return Diagram.read("{\"dbId\": 1, \"stableId\": \"R-TST-1\", \"nodes\": [" + nodes + "], " +
                 "\"edges\": [" + edges + "], \"compartments\": [" + compartments + "]}");
     }
 
@@ -96,7 +95,7 @@ class LayoutConverterTest {
             "\"inputs\": [{\"id\": 20, \"points\": [" + at(190, 90) + "]}, {\"id\": 10, \"points\": [" + at(190, 130) + "]}]");
 
     private static Diagram disease(Boolean forNormalDraw, String nodes, String edges, String compartments) throws Exception {
-        return DiagramFactory.getDiagram("{\"dbId\": 1, \"stableId\": \"R-TST-1\"" +
+        return Diagram.read("{\"dbId\": 1, \"stableId\": \"R-TST-1\"" +
                 (forNormalDraw == null ? "" : ", \"forNormalDraw\": " + forNormalDraw) + ", \"nodes\": [" + nodes + "], " +
                 "\"edges\": [" + edges + "], \"compartments\": [" + compartments + "]}");
     }
@@ -268,7 +267,7 @@ class LayoutConverterTest {
         Model model = model(new long[]{}, new long[]{9}, new long[]{});
         String note = "{\"id\": 60, \"displayName\": \"a note\", \"renderableClass\": \"Note\", " +
                 "\"prop\": {\"x\": 500, \"y\": 600, \"width\": 100, \"height\": 20}}";
-        Diagram diagram = DiagramFactory.getDiagram("{\"dbId\": 1, \"stableId\": \"R-TST-1\", \"nodes\": [" + NODES + "], " +
+        Diagram diagram = Diagram.read("{\"dbId\": 1, \"stableId\": \"R-TST-1\", \"nodes\": [" + NODES + "], " +
                 "\"edges\": [], \"compartments\": [" + COMPARTMENTS + "], \"notes\": [" + note + "]}");
         LayoutConverter.addLayout(model, diagram);
         // x 50-600, y 50-620
