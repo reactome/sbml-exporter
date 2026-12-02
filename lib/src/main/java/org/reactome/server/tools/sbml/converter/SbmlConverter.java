@@ -122,8 +122,7 @@ public class SbmlConverter {
             String id = REACTION_PREFIX + rxn.getDbId();
             Reaction rn = model.createReaction(id);
             rn.setMetaId(META_ID_PREFIX + metaid_count++);
-            //noinspection deprecation
-            rn.setFast(false);
+            setNotFast(rn);
             rn.setReversible(false);
             rn.setName(rxn.getDisplayName());
 
@@ -153,18 +152,18 @@ public class SbmlConverter {
     }
     
     /**
-     * Refactored method for subclassing.
-     * @param targetStId
-     * @return
+     * The target event's participants, read from the graph; a subclass may read them otherwise.
+     *
+     * @return the participants of the target event's reactions
      */
     protected Collection<ParticipantDetails> getParticipantDetails() {
         return DataFactory.getParticipantDetails(targetStId, ds, ads);
     }
     
     /**
-     * Refactored method for subclassing.
-     * @param targetStId
-     * @return
+     * The target event's reactions, read from the graph; a subclass may read them otherwise.
+     *
+     * @return the target event's reactions
      */
     protected Collection<ReactionBase> getReactionList() {
         return DataFactory.getReactionList(targetStId, ds, ads);
@@ -291,4 +290,13 @@ public class SbmlConverter {
         return output;
     }
 
+
+    /**
+     * Writes the reaction's {@code fast} attribute as false. SBML Level 3 Version 1, which this writes,
+     * requires the attribute; JSBML deprecates its setter only because Version 2 dropped it.
+     */
+    @SuppressWarnings("deprecation")
+    private static void setNotFast(Reaction rn) {
+        rn.setFast(false);
+    }
 }

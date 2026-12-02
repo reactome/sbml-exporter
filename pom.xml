@@ -1,6 +1,12 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.reactome.maven</groupId>
+        <artifactId>reactome-parent</artifactId>
+        <version>1.0.8</version>
+    </parent>
 
     <!-- The library and the command line (spec 001, research R7). The command line keeps the
          coordinate org.reactome.server.tools:sbml-exporter; the website uses sbml-exporter-lib. -->
@@ -11,17 +17,6 @@
 
     <name>sbml-exporter-parent</name>
     <url>https://maven.apache.org</url>
-
-    <parent>
-        <groupId>org.reactome.maven</groupId>
-        <artifactId>reactome-parent</artifactId>
-        <version>1.0.5-SNAPSHOT</version>
-    </parent>
-
-    <modules>
-        <module>lib</module>
-        <module>cli</module>
-    </modules>
 
     <developers>
         <developer>
@@ -44,6 +39,22 @@
         </developer>
     </developers>
 
+    <modules>
+        <module>lib</module>
+        <module>cli</module>
+    </modules>
+
+    <!-- graph-core's release on Maven Central. reactome-parent 1.0.8's BOM does not manage it yet
+         (reactome-bom 1.0.8 will). -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.reactome.server.graph</groupId>
+                <artifactId>graph-core</artifactId>
+                <version>3.0.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -65,6 +76,16 @@
 
     <build>
         <plugins>
+            <!-- No annotation processing: the exporter has none of its own, and log4j-core's plugin processor,
+                 which JSBML brings, would otherwise run in this build and fail the strict lint
+                 ("No processor claimed any of these annotations"). The lint itself is unchanged. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <proc>none</proc>
+                </configuration>
+            </plugin>
             <!-- Lint on the repository's own rules (spec 001, research R3). Pinned: unpinned,
                  the plugin's version, and so Checkstyle's, drift under the build. -->
             <plugin>
@@ -77,91 +98,6 @@
                     <consoleOutput>true</consoleOutput>
                 </configuration>
             </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>${maven.compiler.version}</version>
-                <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
-                </configuration>
-            </plugin>
         </plugins>
     </build>
-
-    <repositories>
-        <!-- EBI repo -->
-        <repository>
-            <id>nexus-ebi-repo</id>
-            <name>The EBI internal repository</name>
-            <url>https://www.ebi.ac.uk/Tools/maven/repos/content/groups/ebi-repo/</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </repository>
-
-        <!-- EBI SNAPSHOT repo -->
-        <repository>
-            <id>nexus-ebi-snapshot-repo</id>
-            <name>The EBI internal snapshot repository</name>
-            <url>https://www.ebi.ac.uk/Tools/maven/repos/content/groups/ebi-snapshots/</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-
-        <!-- SBML repo -->
-        <repository>
-            <id>ebi-repo</id>
-            <name>The EBI repository</name>
-            <url>https://www.ebi.ac.uk/~maven/m2repo</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-        </repository>
-
-        <!-- BioJava repo -->
-        <repository>
-            <id>biojava-legacy-repo</id>
-            <name>BioJava's Git based legacy maven repo</name>
-            <url>https://github.com/biojava/maven-repo/raw/master/</url>
-        </repository>
-
-        <!-- Sonatype central SNAPSHOT repo -->
-        <repository>
-            <name>Central Portal Snapshots</name>
-            <id>central-portal-snapshots</id>
-            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-    </repositories>
-
-    <!--Configures the distribution to nexus repository -->
-    <distributionManagement>
-        <!-- EBI repo -->
-        <repository>
-            <id>pst-release</id>
-            <name>EBI Nexus Repository</name>
-            <url>https://www.ebi.ac.uk/Tools/maven/repos/content/repositories/pst-release</url>
-        </repository>
-        <!-- EBI SNAPSHOT repo -->
-        <snapshotRepository>
-            <uniqueVersion>false</uniqueVersion>
-            <id>pst-snapshots</id>
-            <name>EBI Nexus Snapshots Repository</name>
-            <url>https://www.ebi.ac.uk/Tools/maven/repos/content/repositories/pst-snapshots</url>
-        </snapshotRepository>
-    </distributionManagement>
-
 </project>

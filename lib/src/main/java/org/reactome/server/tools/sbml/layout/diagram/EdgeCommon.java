@@ -1,12 +1,8 @@
 package org.reactome.server.tools.sbml.layout.diagram;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 /** An object drawn as lines: a reaction (an edge) or a link. */
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
-@JsonIgnoreProperties(ignoreUnknown = true)
 public abstract class EdgeCommon extends DiagramObject {
     private List<Segment> segments;
     private List<ReactionPart> inputs;

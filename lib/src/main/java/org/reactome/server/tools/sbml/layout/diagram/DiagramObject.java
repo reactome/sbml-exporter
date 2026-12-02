@@ -1,11 +1,6 @@
 package org.reactome.server.tools.sbml.layout.diagram;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 /** What every object a diagram draws has. */
-@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
-@JsonIgnoreProperties(ignoreUnknown = true)
 public abstract class DiagramObject {
     private Long id;
     private Long reactomeId;
