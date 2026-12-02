@@ -1,11 +1,9 @@
 package org.reactome.server.tools.sbml.data.result;
 
-
+import java.util.List;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.Value;
 import org.reactome.server.graph.domain.result.CustomQuery;
-
-import java.util.List;
 
 public class ReactionBaseResult implements CustomQuery {
 
@@ -114,16 +112,25 @@ public class ReactionBaseResult implements CustomQuery {
     public CustomQuery build(Record r) {
         ReactionBaseResult reactionBaseResult = new ReactionBaseResult();
         if (!r.get("rle").isNull()) reactionBaseResult.setRle((r.get("rle").asString()));
-        if (!r.get("goTerms").isNull()) reactionBaseResult.setGoTerms(r.get("goTerms").asList(Value::asString));
-        if (!r.get("ecNumbers").isNull()) reactionBaseResult.setEcNumbers(r.get("ecNumbers").asList(Value::asString));
-        if (!r.get("literatureRefs").isNull()) reactionBaseResult.setLiteratureRefs(r.get("literatureRefs").asList(Value::asString));
+        if (!r.get("goTerms").isNull())
+            reactionBaseResult.setGoTerms(r.get("goTerms").asList(Value::asString));
+        if (!r.get("ecNumbers").isNull())
+            reactionBaseResult.setEcNumbers(r.get("ecNumbers").asList(Value::asString));
+        if (!r.get("literatureRefs").isNull())
+            reactionBaseResult.setLiteratureRefs(r.get("literatureRefs").asList(Value::asString));
         if (!r.get("xrefs").isNull()) reactionBaseResult.setXrefs(r.get("xrefs").asList(Value::asString));
-        if (!r.get("diseases").isNull()) reactionBaseResult.setDiseases(r.get("diseases").asList(Value::asString));
-        if (!r.get("inputs").isNull()) reactionBaseResult.setInputs(r.get("inputs").asList(ParticipantResult::build));
-        if (!r.get("outputs").isNull()) reactionBaseResult.setOutputs(r.get("outputs").asList(ParticipantResult::build));
-        if (!r.get("catalysts").isNull()) reactionBaseResult.setCatalysts(r.get("catalysts").asList(ParticipantResult::build));
-        if (!r.get("positiveRegulators").isNull()) reactionBaseResult.setPositiveRegulators(r.get("positiveRegulators").asList(ParticipantResult::build));
-        if (!r.get("negativeRegulators").isNull()) reactionBaseResult.setNegativeRegulators(r.get("negativeRegulators").asList(ParticipantResult::build));
+        if (!r.get("diseases").isNull())
+            reactionBaseResult.setDiseases(r.get("diseases").asList(Value::asString));
+        if (!r.get("inputs").isNull())
+            reactionBaseResult.setInputs(r.get("inputs").asList(ParticipantResult::build));
+        if (!r.get("outputs").isNull())
+            reactionBaseResult.setOutputs(r.get("outputs").asList(ParticipantResult::build));
+        if (!r.get("catalysts").isNull())
+            reactionBaseResult.setCatalysts(r.get("catalysts").asList(ParticipantResult::build));
+        if (!r.get("positiveRegulators").isNull())
+            reactionBaseResult.setPositiveRegulators(r.get("positiveRegulators").asList(ParticipantResult::build));
+        if (!r.get("negativeRegulators").isNull())
+            reactionBaseResult.setNegativeRegulators(r.get("negativeRegulators").asList(ParticipantResult::build));
         return reactionBaseResult;
     }
 }

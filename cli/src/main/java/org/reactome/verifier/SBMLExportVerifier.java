@@ -1,9 +1,8 @@
 package org.reactome.verifier;
 
+import java.io.IOException;
 import org.reactome.release.verifier.DefaultVerifier;
 import org.reactome.release.verifier.Verifier;
-
-import java.io.IOException;
 
 /**
  * @author Joel Weiser (joel.weiser@oicr.on.ca)
@@ -16,5 +15,4 @@ public class SBMLExportVerifier {
         verifier.parseCommandLineArgs(args);
         verifier.run();
     }
-
 }

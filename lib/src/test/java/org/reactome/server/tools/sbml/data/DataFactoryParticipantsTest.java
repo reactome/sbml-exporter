@@ -1,18 +1,17 @@
 package org.reactome.server.tools.sbml.data;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.reactome.server.graph.domain.model.SimpleEntity;
 import org.reactome.server.graph.service.DatabaseObjectService;
 import org.reactome.server.tools.sbml.data.model.Participant;
 import org.reactome.server.tools.sbml.data.result.ParticipantResult;
-
-import java.util.Arrays;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 
 /**
  * Defect 4 (spec 001): one Participant was created before the loop and reused,
@@ -29,9 +28,8 @@ class DataFactoryParticipantsTest {
         doReturn(first).when(ds).findByIdNoRelations("R-TST-1");
         doReturn(second).when(ds).findByIdNoRelations("R-TST-2");
 
-        List<Participant> participants = DataFactory.getParticipantResults(ds, Arrays.asList(
-                row("R-TST-1", 2),
-                row("R-TST-2", 3)));
+        List<Participant> participants =
+                DataFactory.getParticipantResults(ds, Arrays.asList(row("R-TST-1", 2), row("R-TST-2", 3)));
 
         assertEquals(2, participants.size());
         assertSame(first, participants.get(0).getPhysicalEntity());

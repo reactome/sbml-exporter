@@ -38,5 +38,4 @@ enum Role {
     public String getIdentifier(Long rxn, PhysicalEntity pe) {
         return prefix + rxn + str + pe.getDbId();
     }
-
 }

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
-
+import org.reactome.server.tools.sbml.converter.SbmlConverter;
 import org.reactome.server.tools.sbml.layout.diagram.Compartment;
 import org.reactome.server.tools.sbml.layout.diagram.Coordinate;
 import org.reactome.server.tools.sbml.layout.diagram.Diagram;
@@ -20,7 +20,6 @@ import org.reactome.server.tools.sbml.layout.diagram.NodeCommon;
 import org.reactome.server.tools.sbml.layout.diagram.NodeProperties;
 import org.reactome.server.tools.sbml.layout.diagram.ReactionPart;
 import org.reactome.server.tools.sbml.layout.diagram.Segment;
-import org.reactome.server.tools.sbml.converter.SbmlConverter;
 import org.sbml.jsbml.ListOf;
 import org.sbml.jsbml.Model;
 import org.sbml.jsbml.Species;
@@ -73,8 +72,7 @@ public class LayoutConverter {
 
     private static final Comparator<DiagramObject> BY_ID = Comparator.comparing(DiagramObject::getId);
 
-    private LayoutConverter() {
-    }
+    private LayoutConverter() {}
 
     /**
      * Whether the diagram draws a reaction: only then has the event a layout, as today.
@@ -121,14 +119,18 @@ public class LayoutConverter {
         Set<Long> rtn = new HashSet<>();
         if (normalMax == Long.MIN_VALUE) return rtn; // Nothing normal to tell the copies by
         for (Edge e : edges) {
-            if (isNewDisease(e, normalMax) && e.getPosition() != null
-                    && edges.stream().anyMatch(o -> o.getId() < e.getId() && samePoint(o.getPosition(), e.getPosition()))) {
+            if (isNewDisease(e, normalMax)
+                    && e.getPosition() != null
+                    && edges.stream()
+                            .anyMatch(o -> o.getId() < e.getId() && samePoint(o.getPosition(), e.getPosition()))) {
                 rtn.add(e.getId());
             }
         }
         for (Node n : nodes) {
-            if (isNewDisease(n, normalMax) && n.getPosition() != null
-                    && nodes.stream().anyMatch(o -> o.getId() < n.getId() && samePoint(o.getPosition(), n.getPosition()))) {
+            if (isNewDisease(n, normalMax)
+                    && n.getPosition() != null
+                    && nodes.stream()
+                            .anyMatch(o -> o.getId() < n.getId() && samePoint(o.getPosition(), n.getPosition()))) {
                 rtn.add(n.getId());
             }
         }
@@ -150,10 +152,16 @@ public class LayoutConverter {
 
         Drawn(Diagram diagram) {
             Set<Long> copies = copies(diagram);
-            nodes = diagram.getNodes() == null ? new ArrayList<>() :
-                    diagram.getNodes().stream().filter(n -> !copies.contains(n.getId())).collect(Collectors.toList());
-            edges = diagram.getEdges() == null ? new ArrayList<>() :
-                    diagram.getEdges().stream().filter(e -> !copies.contains(e.getId())).collect(Collectors.toList());
+            nodes = diagram.getNodes() == null
+                    ? new ArrayList<>()
+                    : diagram.getNodes().stream()
+                            .filter(n -> !copies.contains(n.getId()))
+                            .collect(Collectors.toList());
+            edges = diagram.getEdges() == null
+                    ? new ArrayList<>()
+                    : diagram.getEdges().stream()
+                            .filter(e -> !copies.contains(e.getId()))
+                            .collect(Collectors.toList());
         }
     }
 
@@ -235,7 +243,7 @@ public class LayoutConverter {
             maxX = Math.max(maxX, (int) (p.getX() + p.getWidth()));
             maxY = Math.max(maxY, (int) (p.getY() + p.getHeight()));
         }
-        return new double[]{minX, minY, maxX, maxY};
+        return new double[] {minX, minY, maxX, maxY};
     }
 
     private static void handleNodes(Layout layout, List<Node> nodes) {
@@ -339,7 +347,9 @@ public class LayoutConverter {
      * branches for the role.
      */
     private static List<List<Point2D>> branches(List<ReactionPart> parts) {
-        if (parts == null || parts.stream().allMatch(p -> p.getPoints() == null || p.getPoints().isEmpty())) return null;
+        if (parts == null
+                || parts.stream()
+                        .allMatch(p -> p.getPoints() == null || p.getPoints().isEmpty())) return null;
         List<List<Point2D>> rtn = new ArrayList<>();
         for (ReactionPart part : parts) {
             List<Point2D> branch = new ArrayList<>();
@@ -370,24 +380,49 @@ public class LayoutConverter {
         String layoutId = LAYOUT_ID_PREFIX + edge.getId();
         ReactionGlyph rg = layout.createReactionGlyph(layoutId);
         rg.setReaction(rxtId);
-        rg.setBoundingBox(createBox(reactionHub.getX() - EDGE_TYPE_WIDGET_WIDTH / 2.0d,
-                                    reactionHub.getY() - EDGE_TYPE_WIDGET_WIDTH / 2.0d,
-                                    EDGE_TYPE_WIDGET_WIDTH, EDGE_TYPE_WIDGET_WIDTH));
+        rg.setBoundingBox(createBox(
+                reactionHub.getX() - EDGE_TYPE_WIDGET_WIDTH / 2.0d,
+                reactionHub.getY() - EDGE_TYPE_WIDGET_WIDTH / 2.0d,
+                EDGE_TYPE_WIDGET_WIDTH,
+                EDGE_TYPE_WIDGET_WIDTH));
         convertToCurve(backbone, rg.createCurve());
         handleBranches(layout, edge.getInputs(), points.inputs, inputHub, SpeciesReferenceRole.SUBSTRATE, rg, layoutId);
-        handleBranches(layout, edge.getOutputs(), points.outputs, outputHub, SpeciesReferenceRole.PRODUCT, rg, layoutId);
-        handleBranches(layout, edge.getCatalysts(), branches(edge.getCatalysts()), reactionHub, SpeciesReferenceRole.MODIFIER, rg, layoutId);
-        handleBranches(layout, edge.getActivators(), branches(edge.getActivators()), reactionHub, SpeciesReferenceRole.ACTIVATOR, rg, layoutId);
-        handleBranches(layout, edge.getInhibitors(), branches(edge.getInhibitors()), reactionHub, SpeciesReferenceRole.INHIBITOR, rg, layoutId);
+        handleBranches(
+                layout, edge.getOutputs(), points.outputs, outputHub, SpeciesReferenceRole.PRODUCT, rg, layoutId);
+        handleBranches(
+                layout,
+                edge.getCatalysts(),
+                branches(edge.getCatalysts()),
+                reactionHub,
+                SpeciesReferenceRole.MODIFIER,
+                rg,
+                layoutId);
+        handleBranches(
+                layout,
+                edge.getActivators(),
+                branches(edge.getActivators()),
+                reactionHub,
+                SpeciesReferenceRole.ACTIVATOR,
+                rg,
+                layoutId);
+        handleBranches(
+                layout,
+                edge.getInhibitors(),
+                branches(edge.getInhibitors()),
+                reactionHub,
+                SpeciesReferenceRole.INHIBITOR,
+                rg,
+                layoutId);
     }
 
-    private static void handleBranches(Layout layout,
-                                       List<ReactionPart> parts,
-                                       List<List<Point2D>> branches,
-                                       Point2D hub,
-                                       SpeciesReferenceRole role,
-                                       ReactionGlyph rg,
-                                       String layoutId) {
+    private static void handleBranches(
+            Layout layout,
+            List<ReactionPart> parts,
+            List<List<Point2D>> branches,
+            Point2D hub,
+            SpeciesReferenceRole role,
+            ReactionGlyph rg,
+            String layoutId) {
         if (parts == null || parts.isEmpty()) return;
         for (int i = 0; i < parts.size(); i++) {
             String speciesGlyphId = LAYOUT_ID_PREFIX + parts.get(i).getId();
@@ -409,7 +444,8 @@ public class LayoutConverter {
                 branch.add(new Point2D.Double(hub.getX() + SHIFT_VALUE, hub.getY() + SHIFT_VALUE));
             }
             branch.add(hub);
-            if (role == SpeciesReferenceRole.SUBSTRATE || role == SpeciesReferenceRole.PRODUCT) Collections.reverse(branch);
+            if (role == SpeciesReferenceRole.SUBSTRATE || role == SpeciesReferenceRole.PRODUCT)
+                Collections.reverse(branch);
             convertToCurve(branch, srg.createCurve());
         }
     }

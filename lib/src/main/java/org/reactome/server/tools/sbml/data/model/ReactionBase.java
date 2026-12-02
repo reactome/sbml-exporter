@@ -1,12 +1,11 @@
 package org.reactome.server.tools.sbml.data.model;
 
-import org.reactome.server.graph.domain.model.Compartment;
-import org.reactome.server.graph.domain.model.PhysicalEntity;
-import org.reactome.server.graph.domain.model.ReactionLikeEvent;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.reactome.server.graph.domain.model.Compartment;
+import org.reactome.server.graph.domain.model.PhysicalEntity;
+import org.reactome.server.graph.domain.model.ReactionLikeEvent;
 
 /**
  * Holds the data for a given reaction
@@ -90,7 +89,7 @@ public class ReactionBase {
         return rle;
     }
 
-    public List<Compartment> getCompartments(){
+    public List<Compartment> getCompartments() {
         return rle.getCompartment();
     }
 
@@ -134,7 +133,7 @@ public class ReactionBase {
         return negativeRegulators;
     }
 
-    public Set<PhysicalEntity> getParticipants(){
+    public Set<PhysicalEntity> getParticipants() {
         Set<PhysicalEntity> rtn = new HashSet<>();
         for (Participant input : inputs) rtn.add(input.getPhysicalEntity());
         for (Participant output : outputs) rtn.add(output.getPhysicalEntity());

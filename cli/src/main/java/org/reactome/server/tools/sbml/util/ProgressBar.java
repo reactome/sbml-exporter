@@ -1,6 +1,5 @@
 package org.reactome.server.tools.sbml.util;
 
-
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
@@ -60,7 +59,7 @@ public class ProgressBar extends TimerTask {
         System.out.printf(format, species, time, (int) (percent * 100), progress, status, current);
         if (done == total) {
             System.out.println();
-            if (timer != null){
+            if (timer != null) {
                 timer.cancel();
                 timer = null;
             }
@@ -94,11 +93,10 @@ public class ProgressBar extends TimerTask {
     }
 
     private static String getTimeFormatted(Long millis) {
-        return String.format("%02d:%02d:%02d", TimeUnit.MILLISECONDS.toHours(millis),
+        return String.format(
+                "%02d:%02d:%02d",
+                TimeUnit.MILLISECONDS.toHours(millis),
                 TimeUnit.MILLISECONDS.toMinutes(millis) % TimeUnit.HOURS.toMinutes(1),
                 TimeUnit.MILLISECONDS.toSeconds(millis) % TimeUnit.MINUTES.toSeconds(1));
     }
 }
-
-
-

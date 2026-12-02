@@ -9,7 +9,7 @@ import org.reactome.server.graph.domain.model.PhysicalEntity;
  */
 public class Participant {
 
-    private Integer n;  //stoichiometry
+    private Integer n; // stoichiometry
     private PhysicalEntity pe;
 
     public Integer getStoichiometry() {
@@ -19,7 +19,7 @@ public class Participant {
     public PhysicalEntity getPhysicalEntity() {
         return pe;
     }
-    
+
     public void setStoichiometry(Integer n) {
         this.n = n;
     }
@@ -27,6 +27,4 @@ public class Participant {
     public void setPhysicalEntity(PhysicalEntity pe) {
         this.pe = pe;
     }
-
-
 }

@@ -1,13 +1,12 @@
 package org.reactome.server.tools.sbml.layout;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.regex.Pattern;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.reactome.server.tools.sbml.layout.diagram.Diagram;
 
 /**
@@ -28,8 +27,8 @@ public class DiagramFiles {
      */
     public DiagramFiles(Path folder, int release, int graph) {
         if (release != graph) {
-            throw new IllegalArgumentException(String.format(
-                    "The diagram files are release %d's, the graph is release %d's", release, graph));
+            throw new IllegalArgumentException(
+                    String.format("The diagram files are release %d's, the graph is release %d's", release, graph));
         }
         if (!Files.isDirectory(folder)) {
             throw new IllegalArgumentException("No diagram folder at " + folder);
@@ -52,7 +51,8 @@ public class DiagramFiles {
         }
         Path file = folder.resolve(stId + ".json");
         if (!Files.isRegularFile(file)) {
-            if (hasDiagram) throw new IllegalStateException("The graph has a diagram for " + stId + ", but there is no " + file);
+            if (hasDiagram)
+                throw new IllegalStateException("The graph has a diagram for " + stId + ", but there is no " + file);
             return Optional.empty();
         }
         Diagram diagram;
