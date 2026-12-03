@@ -26,10 +26,10 @@ CMD mvn -B -q -nsu checkstyle:check > lint.log 2>&1; \
 # ===== stage 2 =====
 FROM setup-env AS build-jar
 
-# -nsu: no snapshot updates mid-build; ci/snapshots.sh checks what resolved.
+# Everything resolves from Maven Central; ci/snapshots.sh checks no snapshot did.
 RUN mvn -B -nsu clean package
 
-# Fail if a snapshot dependency changed under the build (spec 001, research R2).
+# Fail if any snapshot dependency is resolved: releases only (spec 001, research R2).
 RUN ci/snapshots.sh check
 
 
