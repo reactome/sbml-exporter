@@ -13,6 +13,7 @@
     <packaging>jar</packaging>
 
     <name>sbml-exporter-lib</name>
+    <description>Converts a Reactome event in the graph database to SBML, with its diagram's layout.</description>
 
     <dependencies>
 

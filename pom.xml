@@ -53,9 +53,9 @@
     </scm>
 
     <properties>
-        <!-- reactome-parent signs every artefact at verify, for Maven Central. Nothing here is
-             published yet, so `mvn verify` and `mvn install` (CI's and a developer's) need no
-             key. A publishing workflow would pass -Dgpg.skip=false. -->
+        <!-- reactome-parent signs every artefact at verify, for Maven Central. Only CI's
+             publish job (ci.yml, on a v* tag) signs, passing -Dgpg.skip=false, so `mvn verify`
+             and `mvn install` (CI's and a developer's) need no key. -->
         <gpg.skip>true</gpg.skip>
     </properties>
 
