@@ -13,7 +13,7 @@
          as the website's service will. Not part of the build's modules, and never published. -->
     <groupId>org.reactome.server.tools</groupId>
     <artifactId>sbml-exporter-library-check</artifactId>
-    <version>3.0.0</version>
+    <version>3.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>sbml-exporter-library-check</name>
