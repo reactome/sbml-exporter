@@ -44,14 +44,21 @@
         <module>cli</module>
     </modules>
 
-    <!-- graph-core's release on Maven Central. reactome-parent 1.0.8's BOM does not manage it yet
-         (reactome-bom 1.0.8 will). -->
+    <properties>
+        <!-- reactome-parent signs every artefact at verify, for Maven Central. Nothing here is
+             published yet, so `mvn verify` and `mvn install` (CI's and a developer's) need no
+             key. A publishing workflow would pass -Dgpg.skip=false. -->
+        <gpg.skip>true</gpg.skip>
+    </properties>
+
+    <!-- graph-core's release on Maven Central. reactome-parent 1.0.8's BOM does not manage it,
+         and 1.0.9's names 3.0.0: 3.1.0 un-deprecates Taxon.crossReference, so it is named here. -->
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>org.reactome.server.graph</groupId>
                 <artifactId>graph-core</artifactId>
-                <version>3.0.0</version>
+                <version>3.1.0</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

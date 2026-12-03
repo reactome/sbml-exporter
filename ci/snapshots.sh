@@ -3,9 +3,9 @@
 #
 # reactome-parent and graph-core were snapshots, moving targets this script pinned by
 # checksum (verifier-lib's changed under the build on 19 Oct 2026). They are now
-# releases from Maven Central (reactome-parent 1.0.8, graph-core 3.0.0), and nothing
-# else this build uses is a snapshot. A snapshot coming back would make the
-# build depend again on what a repository serves today, so "check" refuses any.
+# releases from Maven Central, and nothing else this build uses is a snapshot. A
+# snapshot coming back would make the build depend again on what a repository serves
+# today, so "check" refuses any.
 # This project's own modules are 3.0.0-SNAPSHOT, but they are built in the same
 # reactor, so they never reach the local repository the check reads.
 #
