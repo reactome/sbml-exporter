@@ -2,7 +2,7 @@ ARG REPO_DIR=/opt/sbml-exporter
 
 
 # ===== stage 1 =====
-FROM maven:3.9.6-eclipse-temurin-11-focal AS setup-env
+FROM maven:3.9.6-eclipse-temurin-17-focal AS setup-env
 
 ARG REPO_DIR
 
