@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" child.project.url.inherit.append.path="false">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -16,7 +16,9 @@
     <packaging>pom</packaging>
 
     <name>sbml-exporter-parent</name>
-    <url>https://maven.apache.org</url>
+    <description>Reactome's SBML exporter: the library (sbml-exporter-lib, published to Maven Central) and the release's command line (not published).</description>
+    <!-- Not appended with each module's name: the library and the command line live in this one repository. -->
+    <url>https://github.com/reactome/sbml-exporter</url>
 
     <developers>
         <developer>
@@ -43,6 +45,12 @@
         <module>lib</module>
         <module>cli</module>
     </modules>
+
+    <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
+        <connection>scm:git:https://github.com/reactome/sbml-exporter.git</connection>
+        <developerConnection>scm:git:git@github.com:reactome/sbml-exporter.git</developerConnection>
+        <url>https://github.com/reactome/sbml-exporter</url>
+    </scm>
 
     <properties>
         <!-- reactome-parent signs every artefact at verify, for Maven Central. Nothing here is
@@ -81,7 +89,23 @@
         </dependency>
     </dependencies>
 
+    <!-- Only the library, and this parent POM it names, go to Maven Central: the command line
+             (org.reactome.server.tools:sbml-exporter) is the release's Docker image, never a
+             library. The plugin is reactome-parent's, in its sonatype-deploy profile. -->
     <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.sonatype.central</groupId>
+                    <artifactId>central-publishing-maven-plugin</artifactId>
+                    <configuration>
+                        <excludeArtifacts>
+                            <artifact>sbml-exporter</artifact>
+                        </excludeArtifacts>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <!-- No annotation processing: the exporter has none of its own, and log4j-core's plugin processor,
                  which JSBML brings, would otherwise run in this build and fail the strict lint
