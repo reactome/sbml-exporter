@@ -6,8 +6,8 @@
 # releases from Maven Central, and nothing else this build uses is a snapshot. A
 # snapshot coming back would make the build depend again on what a repository serves
 # today, so "check" refuses any.
-# This project's own modules are 3.0.0-SNAPSHOT, but they are built in the same
-# reactor, so they never reach the local repository the check reads.
+# This project's own modules are a snapshot between releases, but they are built in
+# the same reactor, so they never reach the local repository the check reads.
 #
 #   ci/snapshots.sh list    print the snapshot jars and poms resolved, with their sha1
 #   ci/snapshots.sh check   fail if there are any

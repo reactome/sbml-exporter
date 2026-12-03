@@ -55,6 +55,16 @@ mvn clean package
 
 The build has two modules: `lib` (`sbml-exporter-lib`, the converter, which the website will use too) and `cli` (`sbml-exporter`, the command line and the release's verifier, built to `cli/target/`).
 
+The library is published to Maven Central at each release (a `v<version>` tag on `main`); the command line is not, and ships as the Docker image:
+
+```xml
+<dependency>
+    <groupId>org.reactome.server.tools</groupId>
+    <artifactId>sbml-exporter-lib</artifactId>
+    <version>3.0.0</version>
+</dependency>
+```
+
 2. Generating SBML files, with the layout from the release's diagram files (`{stId}.json`, as the diagram step writes them)
 
 ```console
