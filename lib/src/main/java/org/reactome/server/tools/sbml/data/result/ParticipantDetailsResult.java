@@ -1,11 +1,10 @@
 package org.reactome.server.tools.sbml.data.result;
 
+import java.util.List;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.Value;
 import org.reactome.server.graph.domain.result.CustomQuery;
 import org.reactome.server.tools.sbml.data.model.IdentifierBase;
-
-import java.util.List;
 
 public class ParticipantDetailsResult implements CustomQuery {
 

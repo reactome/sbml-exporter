@@ -1,8 +1,6 @@
 package org.reactome.server.tools.sbml.converter;
 
-import org.junit.jupiter.api.Test;
-import org.sbml.jsbml.CVTerm;
-import org.sbml.jsbml.Species;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,8 +8,9 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+import org.sbml.jsbml.CVTerm;
+import org.sbml.jsbml.Species;
 
 /**
  * Identifiers are written as identifiers.org URLs (spec 001, FR-005), as the
@@ -44,7 +43,8 @@ class HelperIdentifierUrlTest {
             }
             List<Future<String>> results = pool.invokeAll(calls);
             for (int i = 0; i < results.size(); i++) {
-                assertEquals("https://identifiers.org/CHEBI:" + i, results.get(i).get());
+                assertEquals(
+                        "https://identifiers.org/CHEBI:" + i, results.get(i).get());
             }
         } finally {
             pool.shutdown();

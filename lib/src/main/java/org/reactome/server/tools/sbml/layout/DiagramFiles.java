@@ -1,15 +1,13 @@
 package org.reactome.server.tools.sbml.layout;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.regex.Pattern;
-
-import org.reactome.server.tools.diagram.data.DiagramFactory;
-import org.reactome.server.tools.diagram.data.exception.DeserializationException;
-import org.reactome.server.tools.diagram.data.layout.Diagram;
+import org.reactome.server.tools.sbml.layout.diagram.Diagram;
 
 /**
  * A folder of a release's diagram files, {@code {stId}.json}, as the release's diagram step writes them
@@ -29,8 +27,8 @@ public class DiagramFiles {
      */
     public DiagramFiles(Path folder, int release, int graph) {
         if (release != graph) {
-            throw new IllegalArgumentException(String.format(
-                    "The diagram files are release %d's, the graph is release %d's", release, graph));
+            throw new IllegalArgumentException(
+                    String.format("The diagram files are release %d's, the graph is release %d's", release, graph));
         }
         if (!Files.isDirectory(folder)) {
             throw new IllegalArgumentException("No diagram folder at " + folder);
@@ -53,21 +51,18 @@ public class DiagramFiles {
         }
         Path file = folder.resolve(stId + ".json");
         if (!Files.isRegularFile(file)) {
-            if (hasDiagram) throw new IllegalStateException("The graph has a diagram for " + stId + ", but there is no " + file);
+            if (hasDiagram)
+                throw new IllegalStateException("The graph has a diagram for " + stId + ", but there is no " + file);
             return Optional.empty();
         }
         Diagram diagram;
         try {
-            diagram = DiagramFactory.getDiagram(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
+            diagram = Diagram.read(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Cannot read the diagram file " + file, e);
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read the diagram file " + file, e);
-        } catch (DeserializationException e) {
-            // Its message holds the whole file; the cause is Jackson's, which quotes only an excerpt. And
-            // diagram-reader wraps any Throwable: an Error is not the file's fault.
-            if (e.getCause() instanceof Error) throw (Error) e.getCause();
-            throw new IllegalStateException("Cannot read the diagram file " + file, e.getCause());
         }
-        // diagram-reader ignores unknown properties, so any JSON object reads as a diagram.
         if (!stId.equals(diagram.getStableId()) || diagram.getNodes() == null || diagram.getEdges() == null) {
             throw new IllegalStateException("The diagram file " + file + " is not " + stId + "'s diagram");
         }

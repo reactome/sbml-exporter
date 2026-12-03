@@ -1,17 +1,16 @@
 package org.reactome.server.tools.sbml.data.result;
 
-import org.junit.jupiter.api.Test;
-import org.neo4j.driver.Value;
-import org.neo4j.driver.Values;
-import org.neo4j.driver.internal.InternalRecord;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.junit.jupiter.api.Test;
+import org.neo4j.driver.Value;
+import org.neo4j.driver.Values;
+import org.neo4j.driver.internal.InternalRecord;
 
 /**
  * Defect 5 (spec 001): build read inputs, outputs and both regulator columns,
@@ -19,8 +18,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 class ReactionBaseResultTest {
 
-    private static final List<String> KEYS = Arrays.asList("rle", "goTerms", "ecNumbers", "literatureRefs",
-            "xrefs", "diseases", "inputs", "outputs", "catalysts", "positiveRegulators", "negativeRegulators");
+    private static final List<String> KEYS = Arrays.asList(
+            "rle",
+            "goTerms",
+            "ecNumbers",
+            "literatureRefs",
+            "xrefs",
+            "diseases",
+            "inputs",
+            "outputs",
+            "catalysts",
+            "positiveRegulators",
+            "negativeRegulators");
 
     @Test
     void readsEachParticipantColumn() {
@@ -33,7 +42,8 @@ class ReactionBaseResultTest {
         values[KEYS.indexOf("positiveRegulators")] = participants("R-TST-4", 4);
         values[KEYS.indexOf("negativeRegulators")] = participants("R-TST-5", 5);
 
-        ReactionBaseResult result = (ReactionBaseResult) new ReactionBaseResult().build(new InternalRecord(KEYS, values));
+        ReactionBaseResult result =
+                (ReactionBaseResult) new ReactionBaseResult().build(new InternalRecord(KEYS, values));
 
         assertEquals("R-TST-0", result.getRle());
         assertOne("R-TST-1", 1, result.getInputs());

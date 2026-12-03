@@ -1,24 +1,24 @@
 package org.reactome.server.tools.sbml.data.result;
 
-import org.junit.jupiter.api.Test;
-import org.neo4j.driver.Values;
-import org.neo4j.driver.internal.InternalRecord;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+import org.neo4j.driver.Values;
+import org.neo4j.driver.internal.InternalRecord;
 
 /** The participants query's row mapping (spec 001, T013). */
 class ParticipantDetailsResultTest {
 
     @Test
     void readsEntityIdentifiersAndUrls() {
-        InternalRecord record = new InternalRecord(Arrays.asList("pe", "ids", "urls"), new org.neo4j.driver.Value[]{
-                Values.value("R-TST-1"),
-                Values.value(Arrays.asList(Map.of("n", 2, "id", "P00001"), Map.of("n", 1, "id", ""))),
-                Values.value(List.of("https://example.org/P00001"))});
+        InternalRecord record = new InternalRecord(Arrays.asList("pe", "ids", "urls"), new org.neo4j.driver.Value[] {
+            Values.value("R-TST-1"),
+            Values.value(Arrays.asList(Map.of("n", 2, "id", "P00001"), Map.of("n", 1, "id", ""))),
+            Values.value(List.of("https://example.org/P00001"))
+        });
 
         ParticipantDetailsResult result = (ParticipantDetailsResult) new ParticipantDetailsResult().build(record);
 

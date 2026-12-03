@@ -1,5 +1,20 @@
 package org.reactome.server.tools.sbml.data;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.reactome.server.graph.domain.model.Reaction;
@@ -11,22 +26,6 @@ import org.reactome.server.tools.sbml.data.model.Participant;
 import org.reactome.server.tools.sbml.data.model.ReactionBase;
 import org.reactome.server.tools.sbml.data.result.ParticipantResult;
 import org.reactome.server.tools.sbml.data.result.ReactionBaseResult;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 
 /**
  * Defects 1-3 (spec 001): catalysts and negative regulators were both taken
@@ -41,7 +40,7 @@ class DataFactoryReactionsTest {
     void convertOneReaction() throws CustomQueryException {
         DatabaseObjectService ds = mock(DatabaseObjectService.class);
         doReturn(new Reaction()).when(ds).findByIdNoRelations("R-TST-0");
-        for (String stId : new String[]{"R-TST-1", "R-TST-2", "R-TST-3", "R-TST-4", "R-TST-5"}) {
+        for (String stId : new String[] {"R-TST-1", "R-TST-2", "R-TST-3", "R-TST-4", "R-TST-5"}) {
             SimpleEntity entity = new SimpleEntity();
             entities.put(stId, entity);
             doReturn(entity).when(ds).findByIdNoRelations(stId);
@@ -54,7 +53,8 @@ class DataFactoryReactionsTest {
         row.setPositiveRegulators(column("R-TST-4"));
         row.setNegativeRegulators(column("R-TST-5"));
         AdvancedDatabaseObjectService ads = mock(AdvancedDatabaseObjectService.class);
-        doReturn(Collections.singletonList(row)).when(ads)
+        doReturn(Collections.singletonList(row))
+                .when(ads)
                 .getCustomQueryResults(eq(ReactionBaseResult.class), anyString(), anyMap());
 
         Collection<ReactionBase> reactions = DataFactory.getReactionList("R-TST-0", ds, ads);

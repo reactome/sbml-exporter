@@ -57,8 +57,8 @@ On `graph-only`, CI runs and requires five checks, each seen failing once
 - **`docker-build`**: the build and the unit tests. `verifier-lib` is the released
   1.0.0 from Maven Central (spec 001, T029); before it, the `Dockerfile` built a
   fixed commit, because the 1.0-SNAPSHOT of 19 Oct 2026 lacked the classes
-  `SBMLExportVerifier` uses. The build also fails if a snapshot dependency changes
-  under it (`ci/snapshots.sh`).
+  `SBMLExportVerifier` uses. The build also fails if any snapshot dependency is
+  resolved (`ci/snapshots.sh`): releases only.
 - **`lint`**: Checkstyle with the repository's `checkstyle.xml`.
 - **`validity`**: the converter over the fixture graph (`ci/fixture`), its output
   valid by libSBML (`ci/validate.py`) and equal to `ci/fixture/expected`
@@ -76,9 +76,8 @@ Each step runs even when one before it fails, so one push shows every problem.
 
 Dependabot opens weekly updates to `graph-only` for Maven, the workflow's actions and the
 `Dockerfile`'s images (`.github/dependabot.yml`, read from `main`; its `target-branch` comes
-out when `graph-only` merges, T031). reactome-parent, and the graph-core and reactome-bom
-versions it brings, are snapshots pinned by checksum (`ci/snapshots.sh`) and move only by
-hand, as do the pinned tools above, the build image (`maven`) and the Java version of the
+out when `graph-only` merges, T031). reactome-parent and graph-core, releases from Maven Central,
+move only by hand, once the exporter's output is compared with them, as do the pinned tools above, the build image (`maven`) and the Java version of the
 runtime image.
 
 `main` is unchanged until `graph-only` merges: its build is broken, it has no

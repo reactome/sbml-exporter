@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import org.reactome.server.graph.domain.model.Event;
 import org.reactome.server.graph.domain.model.NegativeRegulation;
 import org.reactome.server.graph.domain.model.Pathway;
@@ -73,7 +72,7 @@ public class SbmlConverter {
         this.reactomeVersion = version;
         this.diagrams = null;
     }
-    
+
     public SbmlConverter(Event event, Integer version, DatabaseObjectService ds, AdvancedDatabaseObjectService ads) {
         this(event, version, ds, ads, null);
     }
@@ -82,7 +81,12 @@ public class SbmlConverter {
      * @param ds       graph-core's services, which the caller owns: the converter keeps no service of its own
      * @param diagrams the release's diagram files, for the layout; null for none
      */
-    public SbmlConverter(Event event, Integer version, DatabaseObjectService ds, AdvancedDatabaseObjectService ads, DiagramFiles diagrams) {
+    public SbmlConverter(
+            Event event,
+            Integer version,
+            DatabaseObjectService ds,
+            AdvancedDatabaseObjectService ads,
+            DiagramFiles diagrams) {
         this.targetStId = event.getStId();
         this.reactomeVersion = version;
         this.ds = ds;
@@ -122,8 +126,7 @@ public class SbmlConverter {
             String id = REACTION_PREFIX + rxn.getDbId();
             Reaction rn = model.createReaction(id);
             rn.setMetaId(META_ID_PREFIX + metaid_count++);
-            //noinspection deprecation
-            rn.setFast(false);
+            setNotFast(rn);
             rn.setReversible(false);
             rn.setName(rxn.getDisplayName());
 
@@ -131,9 +134,14 @@ public class SbmlConverter {
 
             if (rxn.getInputs() != null && !rxn.getInputs().isEmpty()) addInputs(rxn.getDbId(), rn, rxn.getInputs());
             if (rxn.getOutpus() != null && !rxn.getOutpus().isEmpty()) addOutputs(rxn.getDbId(), rn, rxn.getOutpus());
-            if (rxn.getCatalysts() != null && !rxn.getCatalysts().isEmpty()) addModifier(rxn.getDbId(), rn, rxn.getCatalysts(), Role.CATALYST);
-            if (rxn.getPositiveRegulators() != null && !rxn.getPositiveRegulators().isEmpty()) addModifier(rxn.getDbId(), rn, rxn.getPositiveRegulators(), Role.POSITIVE_REGULATOR);
-            if (rxn.getNegativeRegulators() != null && !rxn.getNegativeRegulators().isEmpty()) addModifier(rxn.getDbId(), rn, rxn.getNegativeRegulators(), Role.NEGATIVE_REGULATOR);
+            if (rxn.getCatalysts() != null && !rxn.getCatalysts().isEmpty())
+                addModifier(rxn.getDbId(), rn, rxn.getCatalysts(), Role.CATALYST);
+            if (rxn.getPositiveRegulators() != null
+                    && !rxn.getPositiveRegulators().isEmpty())
+                addModifier(rxn.getDbId(), rn, rxn.getPositiveRegulators(), Role.POSITIVE_REGULATOR);
+            if (rxn.getNegativeRegulators() != null
+                    && !rxn.getNegativeRegulators().isEmpty())
+                addModifier(rxn.getDbId(), rn, rxn.getNegativeRegulators(), Role.NEGATIVE_REGULATOR);
 
             Helper.addAnnotations(rn, rxn.getReactionLikeEvent());
             Helper.addCVTerms(rn, rxn);
@@ -151,20 +159,20 @@ public class SbmlConverter {
 
         return sbmlDocument;
     }
-    
+
     /**
-     * Refactored method for subclassing.
-     * @param targetStId
-     * @return
+     * The target event's participants, read from the graph; a subclass may read them otherwise.
+     *
+     * @return the participants of the target event's reactions
      */
     protected Collection<ParticipantDetails> getParticipantDetails() {
         return DataFactory.getParticipantDetails(targetStId, ds, ads);
     }
-    
+
     /**
-     * Refactored method for subclassing.
-     * @param targetStId
-     * @return
+     * The target event's reactions, read from the graph; a subclass may read them otherwise.
+     *
+     * @return the target event's reactions
      */
     protected Collection<ReactionBase> getReactionList() {
         return DataFactory.getReactionList(targetStId, ds, ads);
@@ -179,7 +187,8 @@ public class SbmlConverter {
         for (Participant participant : participants) {
             String sr_id = Role.INPUT.getIdentifier(reactionDbId, participant.getPhysicalEntity());
             if (!existingObjects.contains(sr_id)) {
-                String speciesId = SPECIES_PREFIX + participant.getPhysicalEntity().getDbId();
+                String speciesId =
+                        SPECIES_PREFIX + participant.getPhysicalEntity().getDbId();
 
                 SpeciesReference sr = rn.createReactant(sr_id, speciesId);
                 sr.setConstant(true);
@@ -196,7 +205,8 @@ public class SbmlConverter {
             String sr_id = Role.OUTPUT.getIdentifier(reactionDbId, participant.getPhysicalEntity());
 
             if (!existingObjects.contains(sr_id)) {
-                String speciesId = SPECIES_PREFIX + participant.getPhysicalEntity().getDbId();
+                String speciesId =
+                        SPECIES_PREFIX + participant.getPhysicalEntity().getDbId();
 
                 SpeciesReference sr = rn.createProduct(sr_id, speciesId);
                 sr.setConstant(true);
@@ -213,7 +223,8 @@ public class SbmlConverter {
             String sr_id = role.getIdentifier(reactionDbId, participant.getPhysicalEntity());
 
             if (!existingObjects.contains(sr_id)) {
-                String speciesId = SPECIES_PREFIX + participant.getPhysicalEntity().getDbId();
+                String speciesId =
+                        SPECIES_PREFIX + participant.getPhysicalEntity().getDbId();
 
                 ModifierSpeciesReference sr = rn.createModifier(sr_id, speciesId);
                 Helper.addSBOTerm(sr, role.term);
@@ -250,17 +261,20 @@ public class SbmlConverter {
         addCompartment(s, pe.getCompartment());
     }
 
-    private void addCompartment(CompartmentalizedSBase s, List<org.reactome.server.graph.domain.model.Compartment> compartments) {
+    private void addCompartment(
+            CompartmentalizedSBase s, List<org.reactome.server.graph.domain.model.Compartment> compartments) {
         if (compartments.size() > 0) {
             org.reactome.server.graph.domain.model.Compartment compartment = compartments.get(0);
             addCompartment(s, compartment);
-//            if (compartments.size() > 1) logger.warn(String.format("More than one compartment found for '%s'. ONLY the first one has been added", s.getId()));
+            //            if (compartments.size() > 1) logger.warn(String.format("More than one compartment found for
+            // '%s'. ONLY the first one has been added", s.getId()));
         } else {
             logger.warn(String.format("No compartment found for '%s'", s.getId()));
         }
     }
 
-    private void addCompartment(CompartmentalizedSBase s, org.reactome.server.graph.domain.model.Compartment compartment) {
+    private void addCompartment(
+            CompartmentalizedSBase s, org.reactome.server.graph.domain.model.Compartment compartment) {
         String comp_id = COMPARTMENT_PREFIX + compartment.getDbId();
         if (!existingObjects.contains(comp_id)) {
             Compartment c = sbmlDocument.getModel().createCompartment(comp_id);
@@ -291,4 +305,12 @@ public class SbmlConverter {
         return output;
     }
 
+    /**
+     * Writes the reaction's {@code fast} attribute as false. SBML Level 3 Version 1, which this writes,
+     * requires the attribute; JSBML deprecates its setter only because Version 2 dropped it.
+     */
+    @SuppressWarnings("deprecation")
+    private static void setNotFast(Reaction rn) {
+        rn.setFast(false);
+    }
 }

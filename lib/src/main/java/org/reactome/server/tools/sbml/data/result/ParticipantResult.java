@@ -4,7 +4,7 @@ import org.neo4j.driver.Value;
 
 public class ParticipantResult {
 
-    private Integer n;  //stoichiometry
+    private Integer n; // stoichiometry
     private String peStId;
 
     public Integer getStoichiometry() {

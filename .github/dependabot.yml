@@ -1,6 +1,6 @@
 # Version updates, weekly, to main (graph-only merged into it: spec 001 T031).
-# reactome-parent is a snapshot pinned by checksum (ci/snapshots.sh), as are the
-# graph-core and reactome-bom versions it brings, so it moves only by hand.
+# reactome-parent and graph-core move only by hand: a new version is taken only
+# after the exporter's output has been compared with it.
 version: 2
 updates:
     - package-ecosystem: maven
@@ -9,6 +9,7 @@ updates:
           interval: weekly
       ignore:
           - dependency-name: org.reactome.maven:reactome-parent
+          - dependency-name: org.reactome.server.graph:graph-core
       groups:
           maven:
               patterns: ['*']

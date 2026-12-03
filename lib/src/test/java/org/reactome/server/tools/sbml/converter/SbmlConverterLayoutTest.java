@@ -1,5 +1,15 @@
 package org.reactome.server.tools.sbml.converter;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.reactome.server.graph.domain.model.Pathway;
@@ -10,24 +20,14 @@ import org.reactome.server.tools.sbml.layout.DiagramFiles;
 import org.sbml.jsbml.Model;
 import org.sbml.jsbml.ext.layout.LayoutConstants;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-
 /**
  * Which events get a layout (spec 001, FR-007): a pathway from its own diagram file, never a reaction. The mocks
  * answer every query with no rows, as in SbmlConverterModelTest.
  */
 class SbmlConverterLayoutTest {
 
-    private static final DiagramFiles FIXTURE = new DiagramFiles(Paths.get("..", "ci", "fixture") /* the repository's, from the module */, 97, 97);
+    private static final DiagramFiles FIXTURE =
+            new DiagramFiles(Paths.get("..", "ci", "fixture") /* the repository's, from the module */, 97, 97);
 
     private static Pathway pathway(String stId, Boolean hasDiagram) {
         Pathway pathway = mock(Pathway.class);
@@ -39,7 +39,14 @@ class SbmlConverterLayoutTest {
     }
 
     private static Model convert(org.reactome.server.graph.domain.model.Event event, DiagramFiles diagrams) {
-        return new SbmlConverter(event, 97, mock(DatabaseObjectService.class), mock(AdvancedDatabaseObjectService.class), diagrams).convert().getModel();
+        return new SbmlConverter(
+                        event,
+                        97,
+                        mock(DatabaseObjectService.class),
+                        mock(AdvancedDatabaseObjectService.class),
+                        diagrams)
+                .convert()
+                .getModel();
     }
 
     @Test
@@ -59,7 +66,8 @@ class SbmlConverterLayoutTest {
 
     @Test
     void aPathwayWhoseDiagramDrawsNoReactionHasNoLayout(@TempDir Path tmp) throws Exception {
-        Files.write(tmp.resolve("R-TST-1.json"),
+        Files.write(
+                tmp.resolve("R-TST-1.json"),
                 "{\"stableId\": \"R-TST-1\", \"nodes\": [], \"edges\": []}".getBytes(StandardCharsets.UTF_8));
         DiagramFiles diagrams = new DiagramFiles(tmp, 97, 97);
         assertNull(convert(pathway("R-TST-1", true), diagrams).getExtension(LayoutConstants.namespaceURI));

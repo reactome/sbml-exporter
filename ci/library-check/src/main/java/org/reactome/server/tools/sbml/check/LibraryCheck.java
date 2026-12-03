@@ -53,7 +53,7 @@ public final class LibraryCheck {
         ReactomeGraphCore.initialise(args[0], args[1], args[2], CheckConfig.class);
         DatabaseObjectService ds = ReactomeGraphCore.getService(DatabaseObjectService.class);
         AdvancedDatabaseObjectService ads = ReactomeGraphCore.getService(AdvancedDatabaseObjectService.class);
-        Integer version = ReactomeGraphCore.getService(GeneralService.class).getDBInfo().getVersion();
+        Integer version = ReactomeGraphCore.getService(GeneralService.class).getDBInfo().getReleaseNumber();
         DiagramFiles diagrams = new DiagramFiles(Paths.get(args[3]), Integer.parseInt(args[4]), version);
         String output = args[5];
         List<String> events = Arrays.asList(args).subList(6, args.length);

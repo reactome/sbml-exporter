@@ -17,9 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
 import java.util.TimeZone;
-
 import javax.xml.stream.XMLStreamException;
-
 import org.apache.commons.collections4.map.HashedMap;
 import org.reactome.server.graph.domain.model.AbstractModifiedResidue;
 import org.reactome.server.graph.domain.model.Affiliation;
@@ -63,7 +61,7 @@ public class Helper {
     private static final String REACTOME_URI = "https://reactome.org/content/detail/";
 
     private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
-    
+
     // Identifiers are always written as identifiers.org URLs (spec 001, FR-005). The map is
     // loaded once, when the class is, so concurrent conversions never see it half-filled.
     private static final Map<String, String> url2identifier = loadUrl2identigier();
@@ -137,8 +135,8 @@ public class Helper {
     }
 
     static void addAnnotations(SBase sBase, Event event) {
-        //When converting an orphan reaction, this event is null and no annotations have to be added
-        if(event == null) return;
+        // When converting an orphan reaction, this event is null and no annotations have to be added
+        if (event == null) return;
 
         History history = new History();
         InstanceEdit created = event.getCreated();
@@ -223,21 +221,20 @@ public class Helper {
         }
         return term;
     }
-    
+
     private static String convertUrl(String url) {
         for (String key : url2identifier.keySet()) {
             if (url.startsWith(key)) {
                 // Get the id from url
                 int index1 = key.length();
                 int index2 = url.indexOf('&', index1);
-                if (index2 < 0)
-                    index2 = url.length();
+                if (index2 < 0) index2 = url.length();
                 return url2identifier.get(key) + url.substring(index1, index2);
             }
         }
         return url;
     }
-    
+
     private static Map<String, String> loadUrl2identigier() {
         Map<String, String> rtn = new HashedMap<>();
         try {
@@ -246,8 +243,7 @@ public class Helper {
             BufferedReader br = new BufferedReader(isr);
             String line = br.readLine();
             while ((line = br.readLine()) != null) {
-                if (line.startsWith("#"))
-                    continue;
+                if (line.startsWith("#")) continue;
                 String[] tokens = line.split("\t");
                 rtn.put(tokens[0], tokens[1]);
             }
@@ -255,8 +251,7 @@ public class Helper {
             isr.close();
             is.close();
             logger.info("Loaded url2identiier.txt: " + rtn.size());
-        }
-        catch(IOException e) {
+        } catch (IOException e) {
             logger.error(e.getMessage(), e);
         }
         return rtn;
@@ -268,7 +263,8 @@ public class Helper {
 
     static synchronized void addNotes(SBase sBase, String... content) {
         if (content != null && content.length > 0) {
-            StringJoiner joiner = new StringJoiner(System.lineSeparator(), "<notes><p xmlns=\"http://www.w3.org/1999/xhtml\">", "</p></notes>");
+            StringJoiner joiner = new StringJoiner(
+                    System.lineSeparator(), "<notes><p xmlns=\"http://www.w3.org/1999/xhtml\">", "</p></notes>");
             for (String s : content) {
                 if (s != null) {
                     String removeTags = removeTags(s);
@@ -290,19 +286,22 @@ public class Helper {
      * Adds information about the reactomeDB version and jsbml version
      */
     static void addProvenanceAnnotation(SBase sBase, Integer version) {
-        String jsbml = String.format("" +
-                        "<annotation>" +
-                        "<p xmlns=\"http://www.w3.org/1999/xhtml\">" +
-                        "SBML generated from Reactome version %d on %s using JSBML version %s." +
-                        "</p>" +
-                        "</annotation>",
+        String jsbml = String.format(
+                "" + "<annotation>"
+                        + "<p xmlns=\"http://www.w3.org/1999/xhtml\">"
+                        + "SBML generated from Reactome version %d on %s using JSBML version %s."
+                        + "</p>"
+                        + "</annotation>",
                 version, generationTime(new Date()), getJSBMLDottedVersion());
 
         try {
             XMLNode node = XMLNode.convertStringToXMLNode(jsbml);
             sBase.appendNotes(node);
         } catch (Exception e) {
-            logger.error(String.format("An error occurred while generating the provenance annotation for '%s'", sBase.getId()), e);
+            logger.error(
+                    String.format(
+                            "An error occurred while generating the provenance annotation for '%s'", sBase.getId()),
+                    e);
         }
     }
 
@@ -327,7 +326,8 @@ public class Helper {
         Creator creator = new Creator();
         creator.setFamilyName(person.getSurname() == null ? "" : person.getSurname());
         creator.setGivenName(person.getFirstname() == null ? "" : person.getFirstname());
-        for (Affiliation a : person.getAffiliation()) creator.setOrganisation(a.getName().get(a.getName().size() - 1));
+        for (Affiliation a : person.getAffiliation())
+            creator.setOrganisation(a.getName().get(a.getName().size() - 1));
         history.addCreator(creator);
     }
 
@@ -344,7 +344,7 @@ public class Helper {
                 .replaceAll("&+", " and ")
                 .replaceAll("<>", " interconverts to ")
                 .replaceAll("\n+", "  ")
-                //.replaceAll("</*[a-zA-Z][^>]*>", " ")
+                // .replaceAll("</*[a-zA-Z][^>]*>", " ")
                 .replaceAll("<.*?>", "")
                 .replaceAll("<", " ");
     }

@@ -1,14 +1,13 @@
 package org.reactome.server.tools.sbml.util;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.sbml.jsbml.SBMLDocument;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
-
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.sbml.jsbml.SBMLDocument;
 
 /**
  * A file that cannot be written fails the conversion (spec 001, R7), so a release step cannot package
