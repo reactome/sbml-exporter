@@ -68,7 +68,7 @@ pipeline{
 							--net=host \\
 							--name ${CONT_NAME} \\
 							${ECR_URL}:latest \\
-							/bin/bash -c 'java -Xmx${env.JAVA_MEM_MAX}m -jar target/sbml-exporter-exec.jar --user $neo4jUser --password $neo4jPass --output ./${env.OUTPUT_FOLDER} --diagrams ./${env.DIAGRAM_FOLDER} --diagram-release ${releaseVersion} --verbose'
+							/bin/bash -c 'java -Xmx${env.JAVA_MEM_MAX}m -jar target/sbml-exporter-exec.jar --user $neo4jUser --password $neo4jPass --output ${env.OUTPUT_FOLDER} --diagrams ${env.DIAGRAM_FOLDER} --diagram-release ${releaseVersion} --verbose'
 						"""
 					}
 					sh "sudo chown jenkins:jenkins logs"
